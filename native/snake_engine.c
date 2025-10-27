@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 #define BOARD_WIDTH 20
 #define BOARD_HEIGHT 20
@@ -118,6 +119,36 @@ void change_direction(GameState* game, Direction new_direction) {
     game->direction = new_direction;
 }
 
+void render_game(const GameState* game) {
+    printf("\033[H\033[J");
+
+    for (int y = 0; y < BOARD_HEIGHT; y++) {
+        for (int x = 0; x < BOARD_WIDTH; x++) {
+            int is_snake = 0;
+
+            for (int i = 0; i < game->snake_length; i++) {
+                if (game->snake_x[i] == x && game->snake_y[i] == y) {
+                    is_snake = 1;
+                    break;
+                }
+            }
+            if (is_snake)
+                printf("0");
+            else if (x == game->food_x && y == game->food_y)
+                printf("*");
+            else
+                printf(".");
+
+        }
+        printf("\n");
+    }
+    printf("\nLength: %d\n", game->snake_length);
+
+    if (!game->is_alive) {
+        printf("Game Over \n");
+    }
+}
+
 //Testing purposes
 
 void print_game_state(GameState* game) {
@@ -133,16 +164,14 @@ void print_game_state(GameState* game) {
 int main() {
     GameState game;
     init_game(&game);
-    print_game_state(&game);
 
-    printf("\nChanging direction to DOWN (valid):\n");
-    change_direction(&game, LEFT);
-    print_game_state(&game);
+    while (game.is_alive) {
+        render_game(&game);
+        move_snake(&game);
+        usleep(200000); // 200ms delay
+    }
 
-    printf("\nChanging direction to UP (invalid reverse):\n");
-    change_direction(&game, RIGHT);
-    print_game_state(&game);
-
+    render_game(&game); // show final frame
     return 0;
 }
 
