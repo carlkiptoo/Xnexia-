@@ -40,6 +40,73 @@ void init_game(GameState* game) {
     game->food_y = rand() % BOARD_HEIGHT;
 }
 
+void generate_food(GameState* game) {
+    int valid = 0;
+    while (!valid) {
+        valid = 1;
+        game->food_x = rand() % BOARD_WIDTH;
+        game->food_y = rand() % BOARD_HEIGHT;
+
+        for (int i = 0; i < game->snake_length; i++) {
+            if (game->snake_x[i] == game->food_x && game->snake_y[i] == game->food_y) {
+                valid = 0;
+                break;
+            }
+        }
+    }
+}
+
+int check_collision(GameState* game, int new_x, int new_y) {
+    if (new_x < 0 || new_x >= BOARD_WIDTH || new_y < 0 || new_y >= BOARD_HEIGHT) {
+        return 1;
+    }
+
+    for (int i = 0; i < game->snake_length; i++) {
+        if (game->snake_x[i] == new_x && game->snake_y[i] == new_y) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void move_snake(GameState* game) {
+    if (!game->is_alive) return;
+
+    int new_x = game->snake_x[0];
+    int new_y = game->snake_y[0];
+
+    switch (game->direction) {
+        case UP: new_y--;
+            break;
+        case DOWN: new_y++;
+            break;
+        case LEFT: new_x--;
+            break;
+        case RIGHT: new_x++;
+            break;
+    }
+
+    if (check_collision(game, new_x, new_y)) {
+        game->is_alive = 0;
+        return;
+    }
+
+    for (int i = game->snake_length - 1; i > 0; i--) {
+        game->snake_x[i] = game->snake_x[i - 1];
+        game->snake_y[i] = game->snake_y[i - 1];
+    }
+
+    game->snake_x[0] = new_x;
+    game->snake_y[0] = new_y;
+
+    if (new_x == game->food_x && new_y == game->food_y) {
+        if (game->snake_length < MAX_SNAKE_LENGTH) {
+            game->snake_length++;
+        }
+        generate_food(game);
+    }
+}
+
 //Testing purposes
 
 void print_game_state(GameState* game) {
@@ -52,10 +119,17 @@ void print_game_state(GameState* game) {
     }
 }
 
-//int main() {
-//    GameState game;
-//    init_game(&game);
-//    print_game_state(&game);
-//    return 0;
-//}
+int main() {
+    GameState game;
+    init_game(&game);
+    print_game_state(&game);
+
+    printf("\n-- Moving snake 5 times --\n");
+    for (int i = 0; i < 5; i++) {
+        move_snake(&game);
+        print_game_state(&game);
+    }
+
+    return 0;
+}
 
