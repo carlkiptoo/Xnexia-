@@ -107,6 +107,17 @@ void move_snake(GameState* game) {
     }
 }
 
+void change_direction(GameState* game, Direction new_direction) {
+    if ((game->direction == UP && new_direction == DOWN) ||
+            (game->direction == DOWN && new_direction == UP) ||
+            (game->direction == LEFT && new_direction == RIGHT) ||
+            (game->direction == RIGHT && new_direction == LEFT)) {
+        return;
+    }
+
+    game->direction = new_direction;
+}
+
 //Testing purposes
 
 void print_game_state(GameState* game) {
@@ -124,12 +135,15 @@ int main() {
     init_game(&game);
     print_game_state(&game);
 
-    printf("\n-- Moving snake 5 times --\n");
-    for (int i = 0; i < 5; i++) {
-        move_snake(&game);
-        print_game_state(&game);
-    }
+    printf("\nChanging direction to DOWN (valid):\n");
+    change_direction(&game, LEFT);
+    print_game_state(&game);
+
+    printf("\nChanging direction to UP (invalid reverse):\n");
+    change_direction(&game, RIGHT);
+    print_game_state(&game);
 
     return 0;
 }
+
 
