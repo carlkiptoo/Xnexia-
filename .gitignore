@@ -1,0 +1,100 @@
+# =========================================
+# FLUTTER / DART
+# =========================================
+.dart_tool/
+.packages
+.pub/
+build/
+flutter_*.png
+*.flutter-plugins
+*.flutter-plugins-dependencies
+*.flutter-plugins-dependencies.lock
+*.iml
+
+# Avoid committing local environment settings
+.env
+.env.*
+.flutter-plugins
+.flutter-plugins-dependencies
+generated_plugin_registrant.dart
+
+# Flutter build outputs
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/ServiceDefinitions.json
+ios/Runner/GeneratedPluginRegistrant.*
+android/.gradle/
+android/app/release/
+android/app/debug/
+android/key.properties
+
+# =========================================
+# ANDROID / GRADLE
+# =========================================
+.gradle/
+local.properties
+*.keystore
+*.jks
+*.log
+*.apk
+*.aab
+*.aar
+*.dex
+*.class
+*.so
+*.DS_Store
+captures/
+.idea/
+.cxx/
+out/
+app/build/
+android/app/build/
+android/build/
+
+# =========================================
+# iOS (if applicable)
+# =========================================
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework/
+ios/Flutter/App.framework/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+
+
+# =========================================
+# C / NDK BUILD OUTPUTS
+# =========================================
+*.o
+*.obj
+*.out
+
+*.a
+*.dSYM/
+native/build/
+native/.cxx/
+jniLibs/
+*.exe
+
+# =========================================
+# MAC / SYSTEM
+# =========================================
+.DS_Store
+Thumbs.db
+
+.vscode/
+*.swp
+*.swo
+*.tmp
+
+# =========================================
+# OTHER TEMP FILES
+# =========================================
+*.lock
+*.bak
+*.old
+*.orig
+
+*.zip
+*.tar.gz
