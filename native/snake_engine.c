@@ -1,6 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <termios.h>
+#include <fcntl.h>
+#include <ctype.h>
+
+struct termios original_tio;
 
 #define BOARD_WIDTH 20
 #define BOARD_HEIGHT 20
@@ -22,6 +27,8 @@ typedef struct {
     int food_y;
     int is_alive;
 } GameState;
+
+static GameState global_game;
 
 //Initializing a new game
 void init_game(GameState* game) {
@@ -119,6 +126,26 @@ void change_direction(GameState* game, Direction new_direction) {
     game->direction = new_direction;
 }
 
+#ifdef _WIN32
+#define EXPORT __declspec(dllexport)
+#else
+#define EXPORT __attribute__((visibility("default")))
+#endif
+
+EXPORT void ffi_init_game() {
+    init_game(&global_game);
+}
+
+EXPORT void ffi_update_game(int direction) {
+    if (!global_game.is_alive) return;
+
+    change_direction(&global_game, (Direction)direction);
+    move_snake(&global_game);
+}
+
+EXPORT GameState* ffi_get_game_state() {
+    return &global_game;
+}
 void render_game(const GameState* game) {
     printf("\033[H\033[J");
 
@@ -149,30 +176,77 @@ void render_game(const GameState* game) {
     }
 }
 
+void setup_terminal() {
+    struct termios new_tio;
+
+    tcgetattr(STDIN_FILENO, &original_tio);
+    new_tio = original_tio;
+
+    new_tio.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &new_tio);
+
+    fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK);
+}
+
+void reset_terminal() {
+    tcsetattr(STDIN_FILENO, TCSANOW, &original_tio);
+}
+
+int read_input() {
+    int ch = getchar();
+    if (ch != EOF) return tolower(ch);
+    return 0;
+}
+
+void handle_input(GameState* game, int key) {
+    switch (key) {
+        case 'w':
+            if (game->direction != DOWN) game->direction = UP;
+            break;
+        case 's':
+            if (game->direction != UP) game->direction = DOWN;
+            break;
+        case 'a':
+            if (game->direction != RIGHT) game->direction = LEFT;
+            break;
+        case 'd':
+            if (game->direction != LEFT) game->direction = RIGHT;
+            break;
+        case 'q':
+            game->is_alive = 0;
+            break;
+    }
+}
+
 //Testing purposes
 
 void print_game_state(GameState* game) {
     printf("Snake length: %d\n", game->snake_length);
     printf("Direction %d\n", game->direction);
-    printf("Food: %d\n", game->food_x, game->food_y);
+//    printf("Food: %d\n", game->food_x, game->food_y);
 
     for (int i = 0; i < game->snake_length; i++) {
         printf("Segment %d -> (%d, %d)\n", i, game->snake_x[i], game->snake_y[i]);
     }
 }
 
-int main() {
-    GameState game;
-    init_game(&game);
-
-    while (game.is_alive) {
-        render_game(&game);
-        move_snake(&game);
-        usleep(200000); // 200ms delay
-    }
-
-    render_game(&game); // show final frame
-    return 0;
-}
+//int main() {
+//    GameState game;
+//    init_game(&game);
+//    setup_terminal();
+//
+//    while (game.is_alive) {
+//        int key = read_input();
+//        handle_input(&game, key);
+//        render_game(&game);
+//        move_snake(&game);
+//        usleep(200000); // 200ms per tick
+//    }
+//
+//    reset_terminal();
+//    render_game(&game);
+//    printf("Game Over!\n");
+//    return 0;
+//}
 
 

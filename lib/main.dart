@@ -1,55 +1,149 @@
-import 'dart:ffi' as ffi;
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'snake_engine.dart';
+import 'dart:ffi' as ffi;
+import 'game_state.dart';
 
-typedef AddFunc = ffi.Int32 Function(ffi.Int32, ffi.Int32);
-typedef Add = int Function(int, int);
-
+const int GRID_SIZE = 20;
 void main() {
   runApp(const SnakeApp());
 }
 
-class SnakeApp extends StatefulWidget {
+class SnakeApp extends StatelessWidget {
   const SnakeApp({super.key});
-
-  @override
-  State<SnakeApp> createState() => _SnakeAppState();
-}
-
-class _SnakeAppState extends State<SnakeApp> {
-  late Add addNumbers;
-  int result = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    final dylib = ffi.DynamicLibrary.open("libsnake_engine.so");
-    addNumbers =
-        dylib.lookup<ffi.NativeFunction<AddFunc>>("add_numbers").asFunction();
-  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: const Text("Snake FFi Demo")),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text("Result from C: $result", style: const TextStyle(fontSize: 24)),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      result = addNumbers(5, 7);
-                    });
-                  },
-                child: const Text("Call C Func"),
-                  )
-            ],
-          )
-        )
-      )
+      title: 'XNexia',
+      theme: ThemeData.light(),
+      home: const SnakeGameScreen(),
     );
   }
 }
+
+class SnakeGameScreen extends StatefulWidget {
+  const SnakeGameScreen({super.key});
+
+  @override
+  State<SnakeGameScreen> createState() => _SnakeGameScreenState();
+}
+
+class _SnakeGameScreenState extends State<SnakeGameScreen> {
+  late SnakeEngine engine;
+  Timer? gameTimer;
+  final int tickMills = 200;
+
+  @override
+  void initState() {
+    super.initState();
+    engine = SnakeEngine();
+    engine.initialize();
+
+    gameTimer = Timer.periodic(Duration(milliseconds: tickMills), (_) {
+      setState(() {
+        engine.update(engine.directionToInt(engine.currentDirection));
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    gameTimer?.cancel();
+    super.dispose();
+  }
+
+  void _onSwipe(Direction dir) {
+    setState(() {
+      engine.currentDirection = dir;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gameState = engine.gameState;
+
+    return Scaffold(
+      body: GestureDetector(
+        onVerticalDragUpdate: (details) {
+          if (details.delta.dy < 0) _onSwipe(Direction.up);
+          if (details.delta.dy > 0) _onSwipe(Direction.down);
+        },
+        onHorizontalDragUpdate: (details) {
+          if (details.delta.dx < 0) _onSwipe(Direction.left);
+          if (details.delta.dx > 0) _onSwipe(Direction.right);
+        },
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: CustomPaint(
+              painter: SnakePainter(gameState),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SnakePainter extends CustomPainter {
+  final GameState gameState;
+
+  SnakePainter(this.gameState);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paintSnake = Paint()..color = Colors.green;
+    final paintFood = Paint()..color = Colors.red;
+    final paintGrid = Paint()
+      ..color = Colors.grey.shade800
+      ..style = PaintingStyle.stroke;
+
+    final cellWidth = size.width / GRID_SIZE;
+    final cellHeight = size.height / GRID_SIZE;
+
+    final snakeXPtr = gameState.snake_x;
+    final snakeYPtr = gameState.snake_y;
+
+    for (int i = 0; i < gameState.snake_length; i++) {
+      final x = (snakeXPtr[i] % GRID_SIZE).toDouble() * cellWidth;
+      final y = (snakeYPtr[i] % GRID_SIZE).toDouble() * cellHeight;
+      canvas.drawRect(Rect.fromLTWH(x, y, cellWidth, cellHeight), paintSnake);
+    }
+
+
+
+    final fx = (gameState.food_x % GRID_SIZE) * cellWidth;
+    final fy = (gameState.food_y % GRID_SIZE) * cellHeight;
+    canvas.drawRect(Rect.fromLTWH(fx, fy, cellWidth, cellHeight), paintFood);
+
+    for (int i = 0; i <= GRID_SIZE; i++) {
+      canvas.drawLine(Offset(i * cellWidth, 0), Offset(i * cellWidth, size.height), paintGrid);
+      canvas.drawLine(Offset(0, i * cellHeight), Offset(size.width, i * cellHeight), paintGrid);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant SnakePainter oldDelegate) => true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
