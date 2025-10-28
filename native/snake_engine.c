@@ -64,18 +64,18 @@ void generate_food(GameState* game) {
     }
 }
 
-int check_collision(GameState* game, int new_x, int new_y) {
-    if (new_x < 0 || new_x >= BOARD_WIDTH || new_y < 0 || new_y >= BOARD_HEIGHT) {
-        return 1;
-    }
-
-    for (int i = 0; i < game->snake_length; i++) {
-        if (game->snake_x[i] == new_x && game->snake_y[i] == new_y) {
-            return 1;
-        }
-    }
-    return 0;
-}
+//int check_collision(GameState* game, int new_x, int new_y) {
+//    if (new_x < 0 || new_x >= BOARD_WIDTH || new_y < 0 || new_y >= BOARD_HEIGHT) {
+//        return 1;
+//    }
+//
+//    for (int i = 0; i < game->snake_length; i++) {
+//        if (game->snake_x[i] == new_x && game->snake_y[i] == new_y) {
+//            return 1;
+//        }
+//    }
+//    return 0;
+//}
 
 void move_snake(GameState* game) {
     if (!game->is_alive) return;
@@ -94,11 +94,17 @@ void move_snake(GameState* game) {
             break;
     }
 
-    if (check_collision(game, new_x, new_y)) {
-        game->is_alive = 0;
-        return;
-    }
+    if (new_x < 0) new_x = BOARD_WIDTH - 1;
+    else if (new_x >= BOARD_WIDTH) new_x = 0;
+    if (new_y < 0) new_y = BOARD_HEIGHT - 1;
+    else if (new_y >= BOARD_HEIGHT) new_y = 0;
 
+    for (int i = 0; i < game->snake_length; i++) {
+        if (game->snake_x[i] == new_x && game->snake_y[i] == new_y) {
+            game->is_alive = 0;
+            return;
+        }
+    }
     for (int i = game->snake_length - 1; i > 0; i--) {
         game->snake_x[i] = game->snake_x[i - 1];
         game->snake_y[i] = game->snake_y[i - 1];
