@@ -23,4 +23,7 @@ final class GameState extends Struct {
 
   @Int32()
   external int is_alive;
+
+  @Int32()
+  external int score;
 }

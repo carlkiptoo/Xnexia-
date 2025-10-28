@@ -73,17 +73,55 @@ class _SnakeGameScreenState extends State<SnakeGameScreen> {
           if (details.delta.dx < 0) _onSwipe(Direction.left);
           if (details.delta.dx > 0) _onSwipe(Direction.right);
         },
-        child: Center(
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: CustomPaint(
-              painter: SnakePainter(gameState),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // 🎮 The game board
+            Center(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: CustomPaint(
+                  painter: SnakePainter(gameState),
+                ),
+              ),
             ),
-          ),
+
+            // 🧮 The score overlay
+            Positioned(
+              top: 60,
+              child: Text(
+                'Score: ${engine.score}',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+
+            // 💀 Optional: Game over overlay
+            if (!engine.isAlive)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black.withOpacity(0.6),
+                  child: const Center(
+                    child: Text(
+                      'GAME OVER',
+                      style: TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.redAccent,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
+
 }
 
 class SnakePainter extends CustomPainter {

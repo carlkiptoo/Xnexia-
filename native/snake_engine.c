@@ -26,6 +26,7 @@ typedef struct {
     int food_x;
     int food_y;
     int is_alive;
+    int score;
 } GameState;
 
 static GameState global_game;
@@ -35,6 +36,7 @@ void init_game(GameState* game) {
     game->snake_length = 3;
     game->direction = RIGHT;
     game->is_alive = 1;
+    game->score = 0;
 
     int start_x = BOARD_WIDTH / 2;
     int start_y = BOARD_HEIGHT / 2;
@@ -117,6 +119,7 @@ void move_snake(GameState* game) {
         if (game->snake_length < MAX_SNAKE_LENGTH) {
             game->snake_length++;
         }
+        game->score += 10;
         generate_food(game);
     }
 }
@@ -130,6 +133,10 @@ void change_direction(GameState* game, Direction new_direction) {
     }
 
     game->direction = new_direction;
+}
+
+int get_score(GameState* game) {
+    return game->score;
 }
 
 #ifdef _WIN32
@@ -152,6 +159,11 @@ EXPORT void ffi_update_game(int direction) {
 EXPORT GameState* ffi_get_game_state() {
     return &global_game;
 }
+
+EXPORT int ffi_get_score() {
+    return global_game.score;
+}
+
 void render_game(const GameState* game) {
     printf("\033[H\033[J");
 

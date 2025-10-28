@@ -24,6 +24,8 @@ class SnakeEngine {
 
   GameState get gameState => _gameState.ref;
 
+  int get score => _ffi.getScore();
+
   int directionToInt(Direction dir) {
     switch (dir) {
       case Direction.up:
@@ -36,4 +38,5 @@ class SnakeEngine {
         return 3;
     }
   }
+  bool get isAlive => gameState.is_alive != 0;
 }
